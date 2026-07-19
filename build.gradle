@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5' // 安定版に調整する
+    id 'io.spring.dependency-management' version '1.1.5'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    // 【対策】GradleのToolchain自動探索機能をコメントアウトして、JAVA_HOMEを素直に利かせる
+    // toolchain {
+    //     languageVersion = JavaLanguageVersion.of(21)
+    // }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 【修正】標準的なスターターパックの名称に補正
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    
+    runtimeOnly 'com.h2database:h2'
+    
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
+    // MarkdownをHTMLに変換するためのライブラリ
+    implementation 'org.commonmark:commonmark:0.22.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-tables:0.22.0' // テーブル（表）対応の拡張
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

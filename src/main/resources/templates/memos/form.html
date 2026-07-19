@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>メモの編集 - KotoDoc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="/" class="text-xl font-bold text-indigo-600 tracking-wider">KotoDoc</a>
+            <a href="/" class="text-sm font-medium text-slate-500 hover:text-slate-800 transition">一覧に戻る</a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm">
+            
+            <!-- 状況に応じて見出しを切り替える（IDがあれば「編集」、なければ「新規作成」） -->
+            <h1 class="text-2xl font-bold text-slate-900 mb-6" 
+                th:text="${memo.id != null} ? 'メモを編集する' : '新しいメモを書く'">メモの編集</h1>
+
+            <!-- 送信先URLも状況に応じて自動で切り替える -->
+            <form th:action="${memo.id != null} ? @{/memos/{id}/update(id=${memo.id})} : @{/memos}" 
+                  th:object="${memo}" method="post" class="space-y-6">
+                
+                <!-- タイトル入力 -->
+                <div>
+                    <label for="title" class="block text-sm font-semibold text-slate-700 mb-2">タイトル</label>
+                    <input type="text" id="title" th:field="*{title}" placeholder="例: Spring Bootでの例外処理まとめ" required
+                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <!-- タグ入力 -->
+                <div>
+                    <label for="tags" class="block text-sm font-semibold text-slate-700 mb-2">タグ（カンマ区切り）</label>
+                    <input type="text" id="tags" th:field="*{tags}" placeholder="例: Java, SpringBoot, 備忘録"
+                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <p class="text-xs text-slate-400 mt-1.5">複数のタグをつける場合は、半角または全角のカンマ「 , 」で区切ってください。</p>
+                </div>
+
+                <!-- 本文入力（Markdown対応） -->
+                <div>
+                    <label for="content" class="block text-sm font-semibold text-slate-700 mb-2">本文（Markdownが使えます）</label>
+                    <textarea id="content" th:field="*{content}" rows="12" required
+                              placeholder="# 見出し&#10;&#10;- リスト1&#10;- リスト2&#10;&#10;ここに詳細なナレッジを記述します。コードブロックもOKです。"
+                              class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono"></textarea>
+                </div>
+
+                <!-- ボタンエリア -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <a href="/" class="border border-slate-300 hover:bg-slate-100 text-slate-600 px-5 py-2.5 rounded-lg text-sm font-semibold transition">
+                        キャンセル
+                    </a>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
+                        保存する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

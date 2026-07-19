@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KotoDoc - ナレッジ共有メモ</title>
+    <!-- Tailwind CSS (CDN版) を読み込んでモダンな見た目にする -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- ナビゲーションバー -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="/" class="text-xl font-bold text-indigo-600 tracking-wider">KotoDoc</a>
+            <a href="/memos/new" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+                + メモを書く
+            </a>
+        </div>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        
+        <!-- 検索フォーム -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-8">
+            <form action="/" method="get" class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="タイトルや本文からキーワード検索..." 
+                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition">
+                        検索
+                    </button>
+                    <!-- 検索中、またはタグ絞り込み中ならクリアボタンを表示 -->
+                    <a href="/" th:if="${keyword != null and keyword != '' or tag != null and tag != ''}" 
+                       class="border border-slate-300 hover:bg-slate-100 text-slate-600 px-4 py-2.5 rounded-lg text-sm font-semibold transition flex items-center">
+                        クリア
+                    </a>
+                </div>
+            </form>
+            <!-- 現在特定のタグで絞り込み中の場合のアラート -->
+            <div th:if="${tag != null and tag != ''}" class="mt-3 text-sm text-indigo-600 font-medium">
+                現在タグ「<span th:text="${tag}"></span>」で絞り込み中
+            </div>
+        </div>
+
+        <!-- メモ一覧カード群 -->
+        <div class="space-y-4">
+            <!-- メモが1件もない場合 -->
+            <div th:if="${memos.isEmpty()}" class="text-center py-12 bg-white rounded-xl border border-slate-200">
+                <p class="text-slate-400 text-sm">まだメモが登録されていません。最初のナレッジを記録しましょう！</p>
+            </div>
+
+            <!-- メモがある場合、ループ処理でカードを動的に生成 -->
+            <div th:each="memo : ${memos}" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition group relative">
+                <div class="flex flex-col space-y-2">
+                    <!-- タイトル（詳細画面へのリンク） -->
+                    <a th:href="@{/memos/{id}(id=${memo.id})}" class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition">
+                        <span th:text="${memo.title}">メモのタイトル</span>
+                    </a>
+                    
+                    <!-- メタ情報（日付） -->
+                    <div class="text-xs text-slate-400">
+                        作成日: <span th:text="${#temporals.format(memo.createdAt, 'yyyy/MM/dd HH:mm')}">2026/01/01</span>
+                    </div>
+
+                    <!-- タグのバッジ表示 -->
+                    <div class="flex flex-wrap gap-1.5 pt-1" th:if="${memo.tags != null and memo.tags != ''}">
+                        <!-- カンマ区切りの文字列を分解してループ表示 -->
+                        <span th:each="t : ${#strings.arraySplit(memo.tags, ',')}" class="inline-flex items-center">
+                            <!-- タグをクリックするとそのタグで検索（絞り込み）できる -->
+                            <a th:href="@{/(tag=${t.trim()})}" 
+                               class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs px-2.5 py-1 rounded-md font-medium transition"
+                               th:text="${t.trim()}">
+                                タグ
+                            </a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>
