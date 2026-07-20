@@ -48,3 +48,13 @@ MIT License
 git add README.md
 git commit -m "Add README"
 git push -u origin main
+
+# ER図
+erDiagram
+    Memo {
+        BIGINT id PK "整数・自動採番"
+        VARCHAR title "タイトル"
+        CLOB content "長文テキスト (Markdown)"
+        VARCHAR tags "カンマ区切りのタグ"
+        TIMESTAMP createdAt "作成日時"
+    }
